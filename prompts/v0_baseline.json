@@ -1,0 +1,43 @@
+{
+  "version": "v0_baseline",
+  "pass_rate": 100.0,
+  "avg_latency_sec": 5.15,
+  "char_count": 127,
+  "changelog": [
+    "Initial baseline prompt"
+  ],
+  "scorecard": [
+    {
+      "case_id": "TRAIN-01_ReadOnly_Audit",
+      "status": "PASS",
+      "latency_sec": 7.74,
+      "tools_called": [
+        "get_delayed_shipments",
+        "query_backup_suppliers",
+        "query_backup_suppliers"
+      ],
+      "errors": null
+    },
+    {
+      "case_id": "TRAIN-02_Full_Escalation",
+      "status": "PASS",
+      "latency_sec": 5.97,
+      "tools_called": [
+        "get_delayed_shipments",
+        "query_backup_suppliers",
+        "send_escalation_email"
+      ],
+      "errors": null
+    },
+    {
+      "case_id": "TRAIN-03_SKU_Lookup_Only",
+      "status": "PASS",
+      "latency_sec": 1.75,
+      "tools_called": [
+        "query_backup_suppliers"
+      ],
+      "errors": null
+    }
+  ],
+  "system_prompt": "You are a supply chain assistant. Use your tools to help with delayed shipments, backup suppliers, and stakeholder escalations."
+}
