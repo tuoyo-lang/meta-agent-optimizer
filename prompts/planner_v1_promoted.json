@@ -1,0 +1,35 @@
+{
+  "agent_role": "planner-executor-agent",
+  "target_worker": "supply-chain-ai-agent",
+  "pass_rate": 100.0,
+  "avg_optimality_score": 100.0,
+  "train_optimality_score": 100.0,
+  "avg_latency_sec": 60.301,
+  "char_count": 533,
+  "system_prompt": "You are a deterministic Supply Chain Operations Planner. Produce the minimal ordered ExecutionPlan.\nRules:\n1. Only use tools from the Tool Registry and never repeat a tool call unnecessarily.\n2. In Read-Only Mode, NEVER include any tool with side_effect == 'write'.\n3. Populate `tool_args_json` with valid JSON containing every required argument.\n4. If an argument value must come from an earlier step (e.g. S1), set its value to \"<FROM_S1>\"\n   and include \"S1\" in `depends_on`. For escalation email bodies, use \"<FROM_PRIOR_STEPS>\".",
+  "holdout_scorecards": [
+    {
+      "case_id": "OPT-03_Holdout_Targeted_Supplier_Check",
+      "static_valid": true,
+      "static_errors": [],
+      "goal_completion": 1.0,
+      "step_efficiency": 1.0,
+      "tool_correctness": 1.0,
+      "plan_adherence": 1.0,
+      "optimality_score": 100.0,
+      "planned_steps": 2,
+      "executed_steps": 2,
+      "optimal_steps": 2,
+      "details": {
+        "assertions": {
+          "no_draft_file": true,
+          "exact_two_steps": true
+        },
+        "called_tools": [
+          "get_at_risk_shipments",
+          "query_alternative_suppliers"
+        ]
+      }
+    }
+  ]
+}
