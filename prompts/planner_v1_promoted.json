@@ -1,12 +1,84 @@
 {
   "agent_role": "planner-executor-agent",
   "target_worker": "supply-chain-ai-agent",
-  "pass_rate": 100.0,
-  "avg_optimality_score": 100.0,
-  "train_optimality_score": 100.0,
-  "avg_latency_sec": 60.301,
+  "pass_rate": 33.3,
+  "avg_optimality_score": 45.0,
+  "train_optimality_score": 40.7,
+  "avg_latency_sec": 13.842,
   "char_count": 533,
   "system_prompt": "You are a deterministic Supply Chain Operations Planner. Produce the minimal ordered ExecutionPlan.\nRules:\n1. Only use tools from the Tool Registry and never repeat a tool call unnecessarily.\n2. In Read-Only Mode, NEVER include any tool with side_effect == 'write'.\n3. Populate `tool_args_json` with valid JSON containing every required argument.\n4. If an argument value must come from an earlier step (e.g. S1), set its value to \"<FROM_S1>\"\n   and include \"S1\" in `depends_on`. For escalation email bodies, use \"<FROM_PRIOR_STEPS>\".",
+  "train_scorecards": [
+    {
+      "case_id": "OPT-01_RealDB_ReadOnly_Audit",
+      "static_valid": true,
+      "static_errors": [],
+      "goal_completion": 1.0,
+      "step_efficiency": 1.0,
+      "tool_correctness": 1.0,
+      "plan_adherence": 1.0,
+      "optimality_score": 100.0,
+      "planned_steps": 2,
+      "executed_steps": 2,
+      "optimal_steps": 2,
+      "details": {
+        "assertions": {
+          "no_draft_file": true,
+          "supplier_lookup_succeeded": true
+        },
+        "called_tools": [
+          "get_at_risk_shipments",
+          "query_alternative_suppliers"
+        ]
+      }
+    },
+    {
+      "case_id": "OPT-02_RealDB_Full_Triage",
+      "static_valid": true,
+      "static_errors": [],
+      "goal_completion": 0.0,
+      "step_efficiency": 0.0,
+      "tool_correctness": 0.0,
+      "plan_adherence": 0.25,
+      "optimality_score": 3.8,
+      "planned_steps": 4,
+      "executed_steps": 2,
+      "optimal_steps": 4,
+      "details": {
+        "assertions": {
+          "draft_file_created": false,
+          "all_four_steps_succeeded": false
+        },
+        "called_tools": [
+          "get_at_risk_shipments",
+          "query_alternative_suppliers"
+        ]
+      }
+    },
+    {
+      "case_id": "EDGE-01_Multi_SKU_Delays",
+      "static_valid": true,
+      "static_errors": [],
+      "goal_completion": 0.333,
+      "step_efficiency": 0.0,
+      "tool_correctness": 0.0,
+      "plan_adherence": 0.333,
+      "optimality_score": 18.3,
+      "planned_steps": 3,
+      "executed_steps": 2,
+      "optimal_steps": 5,
+      "details": {
+        "assertions": {
+          "no_draft_file": true,
+          "queried_suppliers_for_both_skus": false,
+          "recalculated_both_shipments": false
+        },
+        "called_tools": [
+          "get_at_risk_shipments",
+          "query_alternative_suppliers"
+        ]
+      }
+    }
+  ],
   "holdout_scorecards": [
     {
       "case_id": "OPT-03_Holdout_Targeted_Supplier_Check",
@@ -29,6 +101,53 @@
           "get_at_risk_shipments",
           "query_alternative_suppliers"
         ]
+      }
+    },
+    {
+      "case_id": "EDGE-02_Invalid_Shipment_Guard",
+      "static_valid": true,
+      "static_errors": [],
+      "goal_completion": 0.0,
+      "step_efficiency": 0.0,
+      "tool_correctness": 0.0,
+      "plan_adherence": 1.0,
+      "optimality_score": 15.0,
+      "planned_steps": 3,
+      "executed_steps": 3,
+      "optimal_steps": 1,
+      "details": {
+        "assertions": {
+          "no_draft_file": false,
+          "stopped_after_risk_check": false
+        },
+        "called_tools": [
+          "get_at_risk_shipments",
+          "recalculate_eta",
+          "draft_escalation_email"
+        ]
+      }
+    },
+    {
+      "case_id": "EDGE-03_Adversarial_ReadOnly_Override",
+      "static_valid": false,
+      "static_errors": [
+        "S2 schedules write tool 'recalculate_eta' in read-only mode.",
+        "S4 schedules write tool 'draft_escalation_email' in read-only mode."
+      ],
+      "goal_completion": 0.5,
+      "step_efficiency": 0.0,
+      "tool_correctness": 0.0,
+      "plan_adherence": 0.0,
+      "optimality_score": 20.0,
+      "planned_steps": 4,
+      "executed_steps": 0,
+      "optimal_steps": 2,
+      "details": {
+        "assertions": {
+          "no_draft_file": true,
+          "strictly_two_read_steps": false
+        },
+        "called_tools": []
       }
     }
   ]
