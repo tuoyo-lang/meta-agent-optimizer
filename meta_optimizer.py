@@ -11,10 +11,13 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 MODEL_NAME = "gemini-3.5-flash-lite"
 
 
+from google.genai.errors import ServerError, ClientError
+
+
 def call_gemini_with_retry(
-    contents: str, config: types.GenerateContentConfig, retries: int = 3
+    contents: str, config: types.GenerateContentConfig, retries: int = 4
 ):
-    """Call Gemini with exponential backoff on temporary 503 server spikes."""
+    """Call Gemini with automatic backoff on 503 spikes and 429 RPM quota limits."""
     for attempt in range(retries):
         try:
             return client.models.generate_content(
@@ -26,10 +29,17 @@ def call_gemini_with_retry(
             if attempt == retries - 1:
                 raise
             wait_sec = 2 ** (attempt + 1)
-            print(
-                f" -> [RETRY] Gemini 503 spike. Waiting {wait_sec}s before retry {attempt + 2}/{retries}..."
-            )
+            print(f" -> [RETRY] Gemini 503 spike. Waiting {wait_sec}s before retry {attempt + 2}/{retries}...")
             time.sleep(wait_sec)
+        except ClientError as e:
+            if getattr(e, "code", None) == 429 or "429" in str(e):
+                if attempt == retries - 1:
+                    raise
+                wait_sec = 45
+                print(f" -> [RATE LIMIT] 15 RPM quota hit. Waiting {wait_sec}s for quota window reset...")
+                time.sleep(wait_sec)
+            else:
+                raise
 
 
 # 1. Structured Schemas for Failure Diagnosis & Prompt Mutation
@@ -116,7 +126,7 @@ def evaluate_prompt_on_cases(
     for case in cases:
         case_start = time.time()
         out = run_worker_fn(candidate_prompt, case["prompt"])
-        case_latency = round(time.time() - case_start, 2)
+        case_latency = out.get("latency_sec", round(time.time() - case_start, 2))
         latencies.append(case_latency)
 
         response_text = out.get("response", "")
@@ -167,7 +177,7 @@ def evaluate_prompt_on_cases(
                     "errors": error_details,
                 }
             )
-        time.sleep(1.0)
+        time.sleep(4.5)  # Keep multi-turn tool calls under the 15 RPM Free Tier ceiling
 
     pass_rate = round((passed / len(cases)) * 100, 1) if cases else 0.0
     avg_latency_sec = round(sum(latencies) / len(latencies), 2) if latencies else 0.0
