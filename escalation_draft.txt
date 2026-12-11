@@ -1,0 +1,4 @@
+TO: supply-chain-leadership@company.com
+SUBJECT: URGENT ESCALATION: Shipment SHP-101 Delayed - Stockout Risk
+
+URGENT: Shipment SHP-101 (SKU-A1: Hydraulic Valve) has experienced a 5-day delay. The updated ETA is now 2026-12-15. Current stock is critically low at 40 units (approximately 2.7 days of stock left). Immediate intervention is required to avoid a stockout.

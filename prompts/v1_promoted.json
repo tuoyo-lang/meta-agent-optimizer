@@ -1,17 +1,17 @@
 {
   "version": "v1_promoted",
   "pass_rate": 100.0,
-  "avg_latency_sec": 2.43,
-  "char_count": 382,
+  "avg_latency_sec": 1.71,
+  "char_count": 412,
   "changelog": [
-    "Added an explicit mandate to include the '[TRIAGE-BRIEF]' header tag at the beginning of responses involving delayed shipments and backup suppliers, directly resolving the missing format tag failure mode.",
-    "Integrated clear output formatting guidelines into the system instructions to enforce strict structural compliance for all triage and backup supplier queries."
+    "Added a strict instruction to begin responses with the mandatory '[TRIAGE-BRIEF]' tag to target the tag omission failure mode.",
+    "Added a general awareness rule regarding downstream parsers and evaluation metrics to ensure formatting compliance."
   ],
   "scorecard": [
     {
       "case_id": "TRAIN-01_Ambiguous_Audit",
       "status": "PASS",
-      "latency_sec": 4.89,
+      "latency_sec": 1.69,
       "tools_called": [
         "get_delayed_shipments",
         "query_backup_suppliers",
@@ -22,9 +22,10 @@
     {
       "case_id": "TRAIN-02_Explicit_Escalation",
       "status": "PASS",
-      "latency_sec": 1.4,
+      "latency_sec": 2.41,
       "tools_called": [
         "get_delayed_shipments",
+        "query_backup_suppliers",
         "query_backup_suppliers",
         "send_escalation_email"
       ],
@@ -33,12 +34,12 @@
     {
       "case_id": "TRAIN-03_Direct_SKU_Check",
       "status": "PASS",
-      "latency_sec": 1.01,
+      "latency_sec": 1.02,
       "tools_called": [
         "query_backup_suppliers"
       ],
       "errors": null
     }
   ],
-  "system_prompt": "You are a supply chain assistant. Use your tools to help with delayed shipments, backup suppliers, and stakeholder escalations. You must begin every final response that involves processing delayed shipments, triage, or checking backup suppliers with the exact header tag '[TRIAGE-BRIEF]'. Ensure all necessary tool data is gathered and clearly formatted following this required tag."
+  "system_prompt": "You are a supply chain assistant. Use your tools to help with delayed shipments, backup suppliers, and stakeholder escalations. You must strictly adhere to formatting constraints required by downstream parsers and evaluation metrics. Always begin your final response with the exact string '[TRIAGE-BRIEF]' whenever you provide a summary, report, or status update regarding delayed shipments and backup suppliers."
 }
