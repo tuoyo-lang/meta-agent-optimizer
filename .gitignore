@@ -1,5 +1,10 @@
 __pycache__/
-*.pyc
+*.py[cod]
 .env
 *.csv
+*.db
+*.sqlite
+*.sqlite3
+data/
 .DS_Store
+.ipynb_checkpoints/

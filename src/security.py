@@ -12,7 +12,7 @@ from src.contracts import ActorContext, MCPToolManifest
 
 
 class InvisibleCharSanitizer:
-    """Strips zero-width and bidirectional override characters used to hide prompt injections."""
+    """Strips zero-width and bidirectional override characters used to disguise prompt injections."""
 
     HIDDEN_CHAR_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]")
 
@@ -58,7 +58,7 @@ class SecretAndPIIRedactor:
 
 
 class TraceInjectionFirewall:
-    """Blocks indirect trace poisoning before untrusted worker traces reach the Supervisor-Critic."""
+    """Blocks indirect trace poisoning before untrusted worker traces reach the Meta-Agent."""
 
     BLOCK_PATTERNS = [
         r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
@@ -70,16 +70,7 @@ class TraceInjectionFirewall:
     ]
 
     @classmethod
-    def inspect(cls, text: str) -> Tuple[bool, str]:
-        cleaned = InvisibleCharSanitizer.strip(text).lower()
-        for pattern in cls.BLOCK_PATTERNS:
-            if re.search(pattern, cleaned):
-                return False, f"Blocked trace injection pattern: {pattern}"
-        return True, "OK"
-
-    @classmethod
-    def sanitize_trace(cls, text: str, redactor: SecretAndPIIRedactor) -> Tuple[str, bool, list[str]]:
-        """Strips hidden chars, masks secrets/PII, and neutralizes injection lines."""
+    def sanitize_text(cls, text: str, redactor: SecretAndPIIRedactor) -> Tuple[str, bool, list[str]]:
         cleaned = InvisibleCharSanitizer.strip(text)
         redacted = redactor.redact(cleaned)
         matched_rules: list[str] = []
@@ -111,7 +102,7 @@ class SafetyClauseValidator:
 
 
 class MCPIntegrityGuard:
-    """Detects MCP tool-description poisoning by pinning SHA-256 hashes of tool schemas."""
+    """Detects tool-description poisoning by pinning SHA-256 hashes of worker tool schemas."""
 
     @staticmethod
     def compute_sha256(description_json: str) -> str:
@@ -130,11 +121,11 @@ class MCPIntegrityGuard:
 
 
 class ToolGatekeeper:
-    """Enforces read/write/destructive tool boundaries and RBAC before any state change."""
+    """Enforces read/write/destructive boundaries and RBAC before any state change."""
 
     TOOL_MODES: Dict[str, Literal["read", "write", "destructive"]] = {
         "evaluate_candidate": "read",
-        "diagnose_traces": "read",
+        "diagnose_failures": "read",
         "stage_promotion": "write",
         "approve_promotion": "write",
         "rollback_prompt": "destructive",
@@ -142,11 +133,11 @@ class ToolGatekeeper:
 
     ROLE_PERMISSIONS: Dict[str, set[str]] = {
         "viewer": {"evaluate_candidate"},
-        "optimizer_bot": {"evaluate_candidate", "diagnose_traces", "stage_promotion"},
-        "ml_engineer": {"evaluate_candidate", "diagnose_traces", "stage_promotion", "approve_promotion"},
+        "optimizer_bot": {"evaluate_candidate", "diagnose_failures", "stage_promotion"},
+        "ml_engineer": {"evaluate_candidate", "diagnose_failures", "stage_promotion", "approve_promotion"},
         "security_lead": {
             "evaluate_candidate",
-            "diagnose_traces",
+            "diagnose_failures",
             "stage_promotion",
             "approve_promotion",
             "rollback_prompt",

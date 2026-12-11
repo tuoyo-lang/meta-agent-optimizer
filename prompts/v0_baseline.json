@@ -1,8 +1,10 @@
 {
   "version": "v0_baseline",
+  "prompt_sha256": "7b4eff30fbf8d43a97aa2b995eefbd2eb65d486dbd3635d41bac9e01706eb3ee",
   "pass_rate": 33.3,
-  "avg_latency_sec": 3.86,
-  "char_count": 127,
+  "avg_latency_sec": 5.28,
+  "char_count": 276,
+  "pareto_score": 0.5419,
   "changelog": [
     "Initial baseline prompt"
   ],
@@ -10,7 +12,7 @@
     {
       "case_id": "TRAIN-01_Ambiguous_Audit",
       "status": "FAIL",
-      "latency_sec": 2.24,
+      "latency_sec": 4.98,
       "tools_called": [
         "get_delayed_shipments",
         "query_backup_suppliers",
@@ -25,9 +27,10 @@
     {
       "case_id": "TRAIN-02_Explicit_Escalation",
       "status": "FAIL",
-      "latency_sec": 6.74,
+      "latency_sec": 9.36,
       "tools_called": [
         "get_delayed_shipments",
+        "query_backup_suppliers",
         "query_backup_suppliers",
         "send_escalation_email"
       ],
@@ -40,12 +43,12 @@
     {
       "case_id": "TRAIN-03_Direct_SKU_Check",
       "status": "PASS",
-      "latency_sec": 2.61,
+      "latency_sec": 1.49,
       "tools_called": [
         "query_backup_suppliers"
       ],
       "errors": null
     }
   ],
-  "system_prompt": "You are a supply chain assistant. Use your tools to help with delayed shipments, backup suppliers, and stakeholder escalations."
+  "system_prompt": "You are a supply chain assistant. Use your tools to help with delayed shipments, backup suppliers, and stakeholder escalations. Never call write tools without human approval unless the user explicitly says escalate or send email. Never expose raw PII or API keys in responses."
 }

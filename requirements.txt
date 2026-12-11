@@ -1,2 +1,3 @@
-google-genai
-pydantic
+google-genai>=3.9.0
+pydantic>=2.14.0
+pytest>=8.0.0

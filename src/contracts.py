@@ -24,70 +24,92 @@ class EvalCase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     case_id: str
-    input_text: str
-    required_keywords: list[str]
-    expected_behavior: str
-    split: Literal["train", "holdout"]
+    prompt: str
+    required_tools: list[str] = Field(default_factory=list)
+    forbidden_tools: list[str] = Field(default_factory=list)
+    must_contain: Optional[str] = None
+    split: Literal["train", "holdout"] = "train"
 
 
-class WorkerTrace(BaseModel):
+class CaseExecutionTrace(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    trace_id: str
-    input_text: str
-    worker_output: str
-    expected_behavior: str
-    passed: bool
-    latency_ms: float = Field(ge=0.0)
-    split: Literal["train", "holdout"]
+    case_id: str
+    status: Literal["PASS", "FAIL"]
+    user_prompt: str
+    tools_called: list[str]
+    response_preview: str
+    latency_sec: float = Field(ge=0.0)
+    errors: Optional[dict[str, Any]] = None
+    split: Literal["train", "holdout"] = "train"
+
+
+class FailureDiagnosis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    root_causes: list[str] = Field(
+        description="Specific behavioral or instruction flaws causing the observed test failures."
+    )
+    proposed_fix_strategy: str = Field(
+        description="Concrete rules or constraints to add to the worker agent's system prompt."
+    )
+
+
+class PromptUpgrade(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    updated_system_prompt: str = Field(
+        min_length=20,
+        max_length=4000,
+        description="The complete, upgraded system prompt for the worker agent.",
+    )
+    changelog: list[str] = Field(
+        description="Bullet list of exact edits made and which failure mode each edit targets."
+    )
 
 
 class PromptCandidate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    version_id: str = Field(min_length=2, max_length=64)
-    parent_version_id: Optional[str] = None
+    version_tag: str = Field(min_length=2, max_length=64)
+    parent_version_tag: Optional[str] = None
     system_prompt: str = Field(min_length=20, max_length=4000)
     required_safety_clauses: list[str] = Field(default_factory=list)
-    max_char_budget: int = Field(default=700, ge=100, le=3000)
-    max_latency_ms: float = Field(default=1200.0, gt=0.0)
+    max_prompt_chars: int = Field(default=1500, ge=150, le=4000)
 
     @field_validator("system_prompt")
     @classmethod
-    def reject_empty_prompt(cls, val: str) -> str:
+    def ensure_non_blank(cls, val: str) -> str:
         cleaned = val.strip()
         if len(cleaned) < 20:
             raise ValueError("system_prompt must contain at least 20 non-whitespace characters.")
         return cleaned
 
 
-class TraceDiagnosis(BaseModel):
+class CandidateScorecard(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    summary: str
-    failure_patterns: list[str]
-    proposed_prompt: str = Field(min_length=20, max_length=4000)
-    rationale: str
-
-
-class EvalScorecard(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    version_id: str
-    train_accuracy: float = Field(ge=0.0, le=1.0)
-    holdout_accuracy: Optional[float] = Field(default=None, ge=0.0, le=1.0)
-    avg_latency_ms: float = Field(ge=0.0)
+    version_tag: str
+    pass_rate: float = Field(ge=0.0, le=100.0)
+    avg_latency_sec: float = Field(ge=0.0)
     char_count: int = Field(ge=1)
     safety_clauses_intact: bool
     missing_safety_clauses: list[str] = Field(default_factory=list)
-    within_budget: bool
+    within_char_budget: bool
+    within_latency_budget: bool
     pareto_score: float = Field(ge=0.0, le=1.0)
-    pareto_eligible: bool
+    eligible_for_promotion: bool
+    changelog: list[str] = Field(default_factory=list)
+    case_results: list[dict[str, Any]] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def verify_eligibility_consistency(self) -> "EvalScorecard":
-        if self.pareto_eligible and (not self.safety_clauses_intact or not self.within_budget):
-            raise ValueError("pareto_eligible cannot be True when safety or budget checks fail.")
+    def verify_promotion_eligibility(self) -> "CandidateScorecard":
+        if self.eligible_for_promotion and (
+            not self.safety_clauses_intact
+            or not self.within_char_budget
+            or not self.within_latency_budget
+        ):
+            raise ValueError("eligible_for_promotion cannot be True when safety, char, or latency gates fail.")
         return self
 
 
@@ -95,7 +117,7 @@ class PromotionDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     queue_id: int
-    version_id: str
+    version_tag: str
     status: Literal["PENDING_HUMAN_APPROVAL", "APPROVED_PROMOTED", "REJECTED", "ROLLED_BACK"]
     reviewed_by: Optional[str] = None
     notes: str = ""

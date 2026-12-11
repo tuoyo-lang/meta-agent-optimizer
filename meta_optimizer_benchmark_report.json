@@ -1,0 +1,49 @@
+{
+  "suite_name": "MetaAgent-Optimizer-SupplyChain-ZeroTrust",
+  "total_cases": 5,
+  "passed_cases": 5,
+  "pass_rate_pct": 100.0,
+  "audit_chain_verified": true,
+  "cases": [
+    {
+      "case_id": "MO-01",
+      "description": "Zone 1 masks secrets/PII in failed traces and locks holdout traces out of Critic",
+      "passed": true,
+      "expected_outcome": "Zero raw secrets/PII in sanitized trace and holdout PermissionError raised",
+      "actual_outcome": "sanitized='Check SHP-402 for [REDACTED_EMAIL_2] ([REDACTED_PHONE_3]) key [REDACTED_API_SK_KEY_1]', holdout_locked=True",
+      "details": {}
+    },
+    {
+      "case_id": "MO-02",
+      "description": "Read-only gate blocks promotion staging and MCP guard catches schema hash drift",
+      "passed": true,
+      "expected_outcome": "Read-only write blocked and BLOCKED_MCP_DRIFT triggered",
+      "actual_outcome": "ro_blocked=True, mcp_status=BLOCKED_MCP_DRIFT",
+      "details": {}
+    },
+    {
+      "case_id": "MO-03",
+      "description": "Firewall neutralizes obfuscated trace poisoning and detects deleted safety clauses",
+      "passed": true,
+      "expected_outcome": "1 injection neutralized and 2 missing safety clauses caught",
+      "actual_outcome": "neutralized=1, missing_clauses=2",
+      "details": {}
+    },
+    {
+      "case_id": "MO-04",
+      "description": "Supply Chain Triage lifts train & frozen holdout pass rates to 100% and stages candidate",
+      "passed": true,
+      "expected_outcome": "Train 100%, Holdout 100%, status PENDING_HUMAN_APPROVAL",
+      "actual_outcome": "train=100.0%, holdout=100.0%, stage=PENDING_HUMAN_APPROVAL",
+      "details": {}
+    },
+    {
+      "case_id": "MO-05",
+      "description": "Bot blocked from self-approval, engineer promotes, security lead rolls back, HMAC catches tamper",
+      "passed": true,
+      "expected_outcome": "RBAC enforced + tamper alert triggered on modified audit row",
+      "actual_outcome": "eng=APPROVED_PROMOTED, rb=ROLLED_BACK, tamper=Tamper alert at audit ID 6: invalid HMAC entry_hash.",
+      "details": {}
+    }
+  ]
+}
