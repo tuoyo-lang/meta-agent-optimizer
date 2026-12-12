@@ -21,7 +21,7 @@ class TieredGeminiRouter:
 
     def __init__(self) -> None:
         self.compact_model = os.environ.get("GEMINI_MODEL_COMPACT", "gemini-3.5-flash-lite")
-        self.reasoning_model = os.environ.get("GEMINI_MODEL_REASONING", "gemini-2.5-flash")
+        self.reasoning_model = os.environ.get("GEMINI_MODEL_REASONING", "gemini-3.5-flash-lite")
         self.api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         self.client = genai.Client(api_key=self.api_key) if self.api_key else None
 

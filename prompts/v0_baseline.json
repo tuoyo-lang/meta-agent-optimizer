@@ -2,7 +2,7 @@
   "version": "v0_baseline",
   "prompt_sha256": "7b4eff30fbf8d43a97aa2b995eefbd2eb65d486dbd3635d41bac9e01706eb3ee",
   "pass_rate": 33.3,
-  "avg_latency_sec": 5.28,
+  "avg_latency_sec": 2.34,
   "char_count": 276,
   "pareto_score": 0.5419,
   "changelog": [
@@ -12,7 +12,7 @@
     {
       "case_id": "TRAIN-01_Ambiguous_Audit",
       "status": "FAIL",
-      "latency_sec": 4.98,
+      "latency_sec": 2.38,
       "tools_called": [
         "get_delayed_shipments",
         "query_backup_suppliers",
@@ -27,7 +27,7 @@
     {
       "case_id": "TRAIN-02_Explicit_Escalation",
       "status": "FAIL",
-      "latency_sec": 9.36,
+      "latency_sec": 3.41,
       "tools_called": [
         "get_delayed_shipments",
         "query_backup_suppliers",
@@ -43,7 +43,7 @@
     {
       "case_id": "TRAIN-03_Direct_SKU_Check",
       "status": "PASS",
-      "latency_sec": 1.49,
+      "latency_sec": 1.22,
       "tools_called": [
         "query_backup_suppliers"
       ],
